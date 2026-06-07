@@ -49,12 +49,14 @@ Reasoning chain (each constraint came from requirements gathering):
 
 ### V1 (build now)
 
-1. **Recurring maintenance schedules** attached to assets ("Field 1: mow Mon/Thu") that automatically generate daily task lists
+1. **Recurring maintenance schedules** attached to assets of any type — fields ("Field 1: mow Mon/Thu"), irrigation zones, buildings, and equipment (e.g., mower service intervals) — that automatically generate daily task lists
 2. **Today view + completion logging** with per-activity measurements and an optional free-text note
-3. **Shared to-do list** — add, claim, complete
-4. **Auth with three roles** — admin, manager, user — via admin-created invite links
-5. **History** — filterable log of completed work
-6. **PWA installability**
+3. **Log corrections** — a volunteer can undo their own completion log within 15 minutes (reopens the task); managers/admin can delete any log
+4. **Shared to-do list** — add, claim, complete
+5. **Activity-type editor** — manager-facing template builder: define new activity types and their measurement fields without code changes (decided with cost acknowledged: dynamic form rendering + dynamic validation is v1's largest single feature)
+6. **Auth with three roles** — admin, manager, user — via admin-created invite links
+7. **History** — filterable log of completed work
+8. **PWA installability**
 
 ### Explicitly NOT in v1 (deferred; architecture supports all)
 
@@ -85,6 +87,8 @@ Three roles. Principle: **crew can do all the work; managers shape what the work
 | View today's list, schedules, history | ✅ | ✅ | ✅ |
 | Complete tasks + log measurements | ✅ | ✅ | ✅ |
 | Add/claim/complete to-do items | ✅ | ✅ | ✅ |
+| Undo **own** completion log within 15 minutes | ✅ | ✅ | ✅ |
+| Delete any completion log | ✅ | ✅ | ❌ |
 | Create/edit assets, activity types, schedules | ✅ | ✅ | ❌ |
 | Dismiss overdue tasks (with reason) | ✅ | ✅ | ❌ |
 | Invite users, assign roles, deactivate users | ✅ | ❌ | ❌ |
@@ -95,6 +99,7 @@ Three roles. Principle: **crew can do all the work; managers shape what the work
 - **No self-signup.** Admin creates an account → gets an invite link → hands it to the crew member directly (text, etc.) → they set a password and land in the app
 - Password reset = admin regenerates an invite link (no email-sending service in v1)
 - Passwords hashed (bcrypt or argon2); sessions are standard Auth.js JWT/cookie sessions
+- **First-admin bootstrap:** a seed step on first deploy creates the organization and the initial admin account (credentials supplied via environment variables) — otherwise no account could ever exist to create the others
 
 ---
 
@@ -103,7 +108,7 @@ Three roles. Principle: **crew can do all the work; managers shape what the work
 PostgreSQL via Prisma. **Every table carries `org_id`** — multi-club structural insurance. Warrior is organization #1. No multi-club features are built; the column simply exists from day one because retrofitting tenancy onto a live database is weeks of risky migration, while a column now is free.
 
 ```
-organizations    id, name, timezone (e.g. America/Chicago — drives "today")
+organizations    id, name, timezone (Warrior = America/New_York, US Eastern — drives "today")
 users            id, org_id, name, email, password_hash,
                  role (admin|manager|user), active, invite_token (nullable)
 assets           id, org_id, name, type (field|irrigation_zone|building|equipment),
@@ -167,6 +172,11 @@ Rationale: a cron generator is a second moving part that can fail silently — r
 4. Spots a problem → To-Dos tab → Add ("Bleacher rail loose — Field 2") → anyone later claims/completes it
 5. Manager, weekly: ⋮ menu → edit schedules/assets; History tab → "when was field 5 last sprayed?"
 
+### Log corrections
+
+- For **15 minutes** after logging, the person who logged sees **Undo** on that task — undoing deletes the log and reopens the task. Covers fat-fingered measurements and wrong-field taps without an editing UI.
+- After the window: managers/admin can **delete** any log (which reopens its task); the volunteer just asks. No in-place editing of logs in v1 — corrections are delete-and-relog, which keeps the record trustworthy.
+
 ### Overdue policy
 
 Scheduled tasks not completed on their due date remain visible in the **Overdue** section until **completed** or **dismissed by a manager with a reason** (dismissal records who/when/why). Nothing silently disappears.
@@ -194,6 +204,8 @@ PATCH  /api/activity-types/:id      manager+
 GET    /api/schedules               list        POST /api/schedules     manager+
 PATCH  /api/schedules/:id           manager+
 GET    /api/logs?assetId=&activityTypeId=&from=&to=    history
+POST   /api/logs/:id/undo           own log, within 15 min; reopens task
+DELETE /api/logs/:id                manager+; reopens task
 
 GET    /api/users                   admin       POST /api/users         admin (returns invite link)
 PATCH  /api/users/:id               admin (role, active, regenerate invite)
@@ -290,6 +302,10 @@ Aimed at the things that can lie silently:
 | Offline | None — online-first | Good coverage everywhere |
 | Navigation | Bottom tabs (option A) + ⋮ menu for manager/admin chores | User-selected |
 | Field status banner | Phase 2 | User's v1 line |
+| Activity-type editor | Build in v1, cost acknowledged | User chose over hardcoded templates at review gate |
+| Log corrections | 15-min self-undo; manager delete; no in-place edits | User-selected at review gate |
+| Timezone | America/New_York (US Eastern) | User-confirmed |
+| Scheduled maintenance scope | All asset types incl. buildings & equipment | User-selected at review gate |
 | Multi-club | Structure only (org_id everywhere); no features | User: don't get ahead; future option preserved |
 
 ---
