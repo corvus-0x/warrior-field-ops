@@ -52,7 +52,7 @@ The repo already contains `docs/` and `.gitignore`, which `create-next-app` refu
 - [ ] **Step 1: Scaffold into a temp directory** (PowerShell, from repo root)
 
 ```powershell
-npx create-next-app@latest .next-scaffold --ts --tailwind --eslint --app --no-src-dir --import-alias "@/*" --use-npm --skip-install
+npx create-next-app@latest .next-scaffold --ts --tailwind --eslint --app --no-src-dir --import-alias "@/*" --use-npm --skip-install --yes
 ```
 
 - [ ] **Step 2: Move generated files into the repo root, then delete the temp folder**
@@ -406,6 +406,8 @@ afterAll(async () => {
 });
 ```
 
+> **Note:** this reset runs before *every* test, which couples even pure-logic tests (password, http, validate) to Postgres being up. That's an accepted v1 simplification — just remember `docker compose up -d` must be running before `npm test`.
+
 - [ ] **Step 4: Wire the setup + test env into Vitest**
 
 Replace `vitest.config.ts` with:
@@ -648,6 +650,8 @@ export function route(handler: Handler): Handler {
 }
 ```
 
+> **If the wrapper or route tests error while importing `next/server` under Vitest** (rare on Node 20+, which has a global `Response`), replace every `NextResponse.json(x, { status })` with `Response.json(x, { status })` — identical behavior, and it drops the `next/server` import. This applies anywhere the plan uses `NextResponse`.
+
 - [ ] **Step 4: Run it to confirm it passes**
 
 Run: `npm test -- lib/__tests__/route.test.ts`
@@ -874,11 +878,11 @@ Expected: FAIL — `@/lib/services/bootstrap` not found.
 
 - [ ] **Step 3: Implement**
 
-Create `lib/services/bootstrap.ts`:
+Create `lib/services/bootstrap.ts`. **Note the relative imports:** this service is the one reached by a plain `tsx` CLI run (Task 3.5, and the production release step), so it imports its `lib/` siblings via **relative paths** rather than the `@/` alias. Relative paths resolve identically under Next.js, Vitest, `tsx`, and Node — no dependence on tsconfig path-alias resolution, which `tsx` does not handle reliably.
 
 ```typescript
-import { prisma } from "@/lib/db";
-import { hashPassword } from "@/lib/password";
+import { prisma } from "../db";
+import { hashPassword } from "../password";
 
 export async function bootstrapAdmin() {
   const email = process.env.BOOTSTRAP_ADMIN_EMAIL;
@@ -1165,10 +1169,10 @@ npm install -D tsx
 npm install -D dotenv-cli
 ```
 
-Create `scripts/bootstrap.ts`:
+Create `scripts/bootstrap.ts` (relative import — keeps the whole CLI chain alias-free, see Task 3.2):
 
 ```typescript
-import { bootstrapAdmin } from "@/lib/services/bootstrap";
+import { bootstrapAdmin } from "../lib/services/bootstrap";
 
 bootstrapAdmin()
   .then((u) => {
@@ -1267,7 +1271,7 @@ export const config = {
 };
 ```
 
-- [ ] **Step 5: Manual acceptance test**
+- [ ] **Step 5: Manual acceptance test** — this also **proves the bootstrap CLI runs** locally, before Sprint 6's deploy depends on the very same script. If `npm run bootstrap` prints `Bootstrap admin ready: …`, the release step will work too.
 
 ```powershell
 npm run bootstrap
