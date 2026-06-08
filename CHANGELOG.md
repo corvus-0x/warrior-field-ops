@@ -15,5 +15,7 @@ The first code release (`v0.1.0`) is tagged when **Milestone 1 — Foundation & 
 - Manufacturer irrigation chart reference data (`docs/Sprinkler docs/`).
 - `CLAUDE.md` repository guide for AI-assisted development.
 - SDLC scaffolding: GitHub Actions CI, this changelog, and PR/issue templates.
+- Contribution guidelines (`CONTRIBUTING.md`).
+- Project `README.md` with status, architecture overview, and roadmap.
 
 [Unreleased]: https://github.com/corvus-0x/warrior-field-ops/commits/main
