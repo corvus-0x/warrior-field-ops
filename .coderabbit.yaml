@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit configuration — version-controlled so review behavior lives in the repo.
+# Docs: https://docs.coderabbit.ai/reference/yaml-template
+
+reviews:
+  profile: assertive            # thorough nitpicks (vs the gentler "chill")
+  request_changes_workflow: false  # CI is the only hard gate; CodeRabbit advises, never blocks
+  poem: false
+  auto_review:
+    enabled: true
+    auto_incremental_review: true  # re-review each new commit pushed to an open PR
+    drafts: false                  # skip work-in-progress draft PRs
+
+  # Turn the architecture invariants from CLAUDE.md into automated review rules.
+  path_instructions:
+    - path: "app/api/**/route.ts"
+      instructions: >-
+        Route handlers must stay thin: parse -> authorize -> call a service in
+        lib/services -> respond. Flag any business logic, direct Prisma/database
+        access, or role checks performed in the handler itself. Domain mutations
+        must go through REST route handlers, never Next.js server actions
+        (server actions are allowed only for the auth sign-in / invite forms).
+        Inputs must be validated with Zod, and errors returned as the envelope
+        { error: { code, message } } - flag ad-hoc error shapes or missing
+        validation.
+    - path: "lib/services/**"
+      instructions: >-
+        Every Prisma query must be scoped by the caller's session orgId - flag
+        any findMany/findFirst/findUnique/update/delete/create that reads or
+        writes without an orgId constraint taken from the session (never from
+        client input). Role and permission checks (requireRole / requireSession)
+        belong in this service layer, not in the UI alone. Queries over
+        completion logs, history, or the water ledger must exclude soft-deleted
+        rows (deletedAt IS NULL).
