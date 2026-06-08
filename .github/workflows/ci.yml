@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    # Mirrors local development: tests require Postgres (the per-test DB wipe in
+    # vitest.setup couples even pure-logic tests to a live database).
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: warrior
+          POSTGRES_PASSWORD: warrior
+          POSTGRES_DB: warrior_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://warrior:warrior@localhost:5432/warrior_test?schema=public
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Until Sprint 0 scaffolds the Next.js app there is no package.json, so the
+      # build/test steps below are skipped and CI passes with a planning-stage notice.
+      # Once package.json exists, the same workflow starts running the real suite.
+      - name: Detect app scaffold
+        id: scaffold
+        run: |
+          if [ -f package.json ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Planning-stage notice
+        if: steps.scaffold.outputs.exists == 'false'
+        run: echo "No package.json yet — planning stage. CI will run the suite once Sprint 0 scaffolds the app."
+
+      - uses: actions/setup-node@v4
+        if: steps.scaffold.outputs.exists == 'true'
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.scaffold.outputs.exists == 'true'
+        run: npm ci
+
+      - name: Apply database migrations
+        if: steps.scaffold.outputs.exists == 'true'
+        run: npx prisma migrate deploy
+
+      - name: Type-check
+        if: steps.scaffold.outputs.exists == 'true'
+        run: npx tsc --noEmit
+
+      - name: Lint
+        if: steps.scaffold.outputs.exists == 'true'
+        run: npm run lint --if-present
+
+      - name: Test
+        if: steps.scaffold.outputs.exists == 'true'
+        run: npm test
