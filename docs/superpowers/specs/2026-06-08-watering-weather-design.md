@@ -28,9 +28,10 @@ Three capabilities:
 1. **Irrigation chart reference data** for three traveling-gun configurations (Komet Twinmax, Sime Hidra, Nelson SR75), seeded from manufacturer charts.
 2. **Reverse lookup**: (gun, nozzle, pressure, desired depth) → travel speed.
 3. **Bespoke watering completion form** — the first deliberate exception to the base doc's "one form renders any activity" rule.
-4. **Rainfall ingestion** from Open-Meteo, attributed to the single complex location, fetched lazily.
-5. **Water ledger** — per-field totals of irrigation depth + observed rainfall over any date range, surfaced in the existing History tab.
-6. **Weather glance** — current conditions + short forecast on the Today header.
+4. **Standalone speed calculator** — the reverse lookup as a quick tool that writes nothing, available without a task (for planning or an unscheduled run).
+5. **Rainfall ingestion** from Open-Meteo, attributed to the single complex location, fetched lazily.
+6. **Water ledger** — per-field totals of irrigation depth + observed rainfall over any date range, surfaced in the existing History tab.
+7. **Weather glance** — current conditions + short forecast on the Today header.
 
 ### Explicitly NOT in this phase (deferred; design supports all)
 
@@ -117,7 +118,7 @@ organizations  += latitude (numeric), longitude (numeric)   -- the complex; one 
 
 **Watering captured in the existing `completion_logs.measurements` JSONB** — no new log table. The Watering activity type's `measurement_template` is revised to:
 
-- `model_id` (select — in-use guns), `nozzle_size` (select — depends on model), `sprinkler_psi` (select — depends on model+nozzle), `inlet_psi` (number, informational), `depth_in` (select — charted depths for the chosen row), and the **computed** `travel_speed_ft_per_hr` (stored for the record), plus the base's optional free-text note.
+- `model_id` (select — in-use guns), `nozzle_size` (select — depends on model), `sprinkler_psi` (select — depends on model+nozzle), `depth_in` (select — charted depths for the chosen row), and two **read-from-the-row** values shown for confirmation, never typed: `inlet_psi` (the pressure that row assumes at the machine — lets the crew check their pump) and the **computed** `travel_speed_ft_per_hr` (the answer). Both are stored on the log for the record. Plus the base's optional free-text note.
 
 This template is **special-cased**: its fields are interdependent (nozzle options depend on model; depth options depend on the selected row) and one field is computed, not entered. That is the deliberate exception called out in §6.1.
 
@@ -133,7 +134,7 @@ This is the deliberate exception to base §5's "one completion form renders any 
 3. The sheet shows the **computed travel speed live** ("Set the reel to **43 ft/hr**").
 4. Done → a completion log is written with `model_id, nozzle_size, sprinkler_psi, inlet_psi, depth_in, travel_speed_ft_per_hr` + optional note, plus the base's identity/timestamp.
 
-**Simplification (stated):** the field receives **one depth per session** — `depth_in` — regardless of how many reel lanes that took. Each covered point gets the chosen depth; partial-coverage lane math is out of scope year one.
+**Operating assumption (confirmed with user):** one completed watering log = the whole field covered once at the chosen depth. The crew covers the entire field — one strip, or all the lanes it takes — *before* logging, so every point of grass received `depth_in`. This is precisely what lets the ledger be a simple sum. Per-lane / partial-coverage logging is therefore out of scope: it would only matter under a different operating pattern the club doesn't use. (If that ever changes — a field logged across multiple partial sessions — the ledger would over-count, and the watering log would need to capture coverage. Flagged so a future change is a conscious one.)
 
 Validation (base convention): Zod validates the submitted combination against the chart — unknown model/nozzle/pressure rejected, `depth_in` must exist in the selected row's `depth_speeds`, and `travel_speed_ft_per_hr` is recomputed server-side from the chart (never trusted from the client).
 
@@ -149,6 +150,12 @@ Older gaps (beyond the forecast window) backfill from the archive endpoint (§7)
 
 ### 6.3 The water ledger
 Surfaced inside the existing **History** tab (no new tab — base Usability Charter: four tabs are the volunteer's whole world). A per-field view sums irrigation depth from watering logs and observed rainfall over a chosen range, e.g. *"Field 3 — June: 2.1 in irrigation + 1.4 in rain = 3.5 in total."*
+
+### 6.4 Standalone speed calculator
+The reverse lookup as a write-nothing tool, available **without an open task** — for planning a run or an unscheduled watering. Setup runs are long (a 0.6 in pass at the Komet 0.51″/40 PSI setting is ~43 ft/hr over a ~679 ft pull ≈ 16 hours), so the crew needs the travel-speed answer at the machine, hours before any completion is logged. Same inputs and same computation as §6.1 (gun → nozzle → pressure → depth → travel speed), but it writes no log.
+
+- **Where it lives:** a bottom sheet launched from the **Today** tab (one tap from Today, opens at depth 2 — respects the Usability Charter; *not* a fifth tab and *not* buried in Settings, since it's an operational need, not a weekly chore).
+- **Implementation note:** the in-use chart rows are fetched once (`GET /api/irrigation-charts`, in-use models only) and the lookup runs **client-side**, so changing the depth updates the speed instantly with no round-trip. The completion form (§6.1) still recomputes server-side for the authoritative log; the calculator needs only read access to chart data and writes nothing.
 
 ---
 
@@ -183,6 +190,7 @@ Units requested as `temperature_unit=fahrenheit`, `wind_speed_unit=mph`, `precip
 All subject to the base Usability Charter (tab bar persists, max depth 2, outdoor-readable, plain language).
 
 - **Watering completion sheet** (§6.1) — bespoke; depth picker + live "set it to X ft/hr."
+- **Speed calculator** (§6.4) — bottom sheet from the **Today** tab; same depth → speed lookup, writes nothing.
 - **Weather glance** — compact strip on the **Today** header: the four signals at a glance, each collapsing to a one-line plain-language read ("☔ 0.4 in overnight · 💨 12 mph gusts 22 · 🌡️ 91° feels 98 · ⚡ storms 3–6pm").
 - **Water ledger** — a view within **History**, filterable by field and date range.
 
@@ -219,6 +227,8 @@ Aimed at what can lie silently (base §11 spirit):
 | Chart entry (A) | Seeded from PNGs; no edit UI v1 | Fixed reference data; no new guns now |
 | Depth selection (B) | Charted depths only; no interpolation | Manufacturer-validated; K-formula makes "any depth" a trivial future add |
 | Watering form | Bespoke component; deliberate exception to generic template | Interdependent fields + a computed output |
+| Coverage model | One log = whole field at one depth; ledger sums logs | User: crew covers a field fully before logging |
+| Speed lookup | In the completion form **and** a standalone write-nothing calculator | User: long runs need the setting at setup, sometimes task-less |
 | Weather provider (C) | Open-Meteo, free tier first | Free, no key, has observed rainfall; paid key is a one-line upgrade |
 | Rainfall ingestion | Lazy fetch, no cron | Consistency with base §6 lazy materialization |
 | Ledger surface | Inside History tab, no new tab | Base Usability Charter — four tabs only |
