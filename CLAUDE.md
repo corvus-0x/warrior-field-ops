@@ -26,14 +26,9 @@ The plan declares `REQUIRED SUB-SKILL: superpowers:subagent-driven-development (
 
 ## Git workflow
 
-Default branch is `main`; it stays releasable and green. Work happens on short-lived branches, one per sprint, merged via PR — never committed straight to `main`.
+Branch-per-sprint → atomic Conventional Commits → PR (CI-gated) → squash-merge → tag at milestones. `main` is protected: no direct pushes, and PRs need the `test` check green. The unbroken chain — **spec § → issue → branch → commits → PR → tag** — means any line of code traces back to the requirement that demanded it.
 
-- **Branch:** `feat/sN-<slug>` per sprint (e.g. `feat/s0-skeleton`), or `fix/<slug>` / `chore/<slug>` / `docs/<slug>`.
-- **Commits:** atomic, Conventional Commits style (`feat:`, `fix:`, `chore:`, `test:`, `ci:`, `docs:`) — one logical change each. The plan's per-task commit messages already follow this.
-- **PR → CI → squash-merge:** open a PR that references its sprint issue (`Closes #N`); CI (`.github/workflows/ci.yml`) must be green; squash-merge to `main`.
-- **Tag at milestones:** tag a SemVer release when a milestone merges (first code release `v0.1.0` when Foundation & Auth lands) and add a `CHANGELOG.md` entry under `[Unreleased]`.
-
-The point is an unbroken traceability chain: **spec § → issue → branch → commits → PR → tag**, so any line of code traces back to the requirement that demanded it.
+**Full rules live in [`CONTRIBUTING.md`](./CONTRIBUTING.md) — follow them.**
 
 ## Architecture invariants
 
