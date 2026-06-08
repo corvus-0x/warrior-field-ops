@@ -151,6 +151,8 @@ Older gaps (beyond the forecast window) backfill from the archive endpoint (§7)
 ### 6.3 The water ledger
 Surfaced inside the existing **History** tab (no new tab — base Usability Charter: four tabs are the volunteer's whole world). A per-field view sums irrigation depth from watering logs and observed rainfall over a chosen range, e.g. *"Field 3 — June: 2.1 in irrigation + 1.4 in rain = 3.5 in total."*
 
+**Ledger unit:** the ledger groups by the **asset a watering was logged against** — normally a `field`, but a watering scheduled on an `irrigation_zone` reports under that zone. v1 models **no zone→field rollup** (YAGNI — add only if the club waters by zone *and* wants field-level totals). Observed rainfall is location-wide, so it adds equally to every watered asset's total. Soft-deleted logs (base §6) are excluded.
+
 ### 6.4 Standalone speed calculator
 The reverse lookup as a write-nothing tool, available **without an open task** — for planning a run or an unscheduled watering. Setup runs are long (a 0.6 in pass at the Komet 0.51″/40 PSI setting is ~43 ft/hr over a ~679 ft pull ≈ 16 hours), so the crew needs the travel-speed answer at the machine, hours before any completion is logged. Same inputs and same computation as §6.1 (gun → nozzle → pressure → depth → travel speed), but it writes no log.
 
@@ -232,5 +234,6 @@ Aimed at what can lie silently (base §11 spirit):
 | Weather provider (C) | Open-Meteo, free tier first | Free, no key, has observed rainfall; paid key is a one-line upgrade |
 | Rainfall ingestion | Lazy fetch, no cron | Consistency with base §6 lazy materialization |
 | Ledger surface | Inside History tab, no new tab | Base Usability Charter — four tabs only |
+| Ledger unit | Per watered asset; no zone→field rollup in v1 | YAGNI; rainfall is location-wide so it applies to all |
 | Glance signals | Rain, wind, temp/heat, lightning | User-selected; wind matters for gun uniformity |
 | Container | Own spec, Phase 1.5 | Keep approved base doc clean; own plan/PR cycle |

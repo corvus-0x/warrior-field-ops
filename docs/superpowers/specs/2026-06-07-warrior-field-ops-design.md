@@ -123,7 +123,8 @@ tasks            id, org_id, type (scheduled|todo),
                  claimed_by (nullable), created_by,
                  dismissed_by/dismissed_at/dismissed_reason (nullable)
 completion_logs  id, org_id, task_id, user_id, completed_at,
-                 measurements (JSONB), note (nullable text)
+                 measurements (JSONB), note (nullable text),
+                 deleted_at/deleted_by/deleted_reason (nullable — soft-delete audit)
 ```
 
 Uniqueness rule: **one task per (schedule_id, due_date)** — makes lazy materialization idempotent under concurrent requests.
@@ -174,8 +175,9 @@ Rationale: a cron generator is a second moving part that can fail silently — r
 
 ### Log corrections
 
-- For **15 minutes** after logging, the person who logged sees **Undo** on that task — undoing deletes the log and reopens the task. Covers fat-fingered measurements and wrong-field taps without an editing UI.
-- After the window: managers/admin can **delete** any log (which reopens its task); the volunteer just asks. No in-place editing of logs in v1 — corrections are delete-and-relog, which keeps the record trustworthy.
+- For **15 minutes** after logging, the person who logged sees **Undo** on that task — undoing **hard-deletes** the log and reopens the task. It covers fat-fingered measurements and wrong-field taps within minutes of entry, before anyone relies on the record — so erasing it cleanly is correct.
+- After the window: managers/admin can **delete** any log (which reopens its task); the volunteer just asks. A post-window delete is a **soft-delete** — the row is retained with `deleted_at/deleted_by/deleted_reason`, not removed. **Chemical-application logs are legally-required records (§5); a manager removing an established record must leave a trace, not make it disappear.** Soft-delete is applied uniformly to all log types (one trustworthy rule) and mirrors the dismissal-audit pattern already used on tasks. Active lists, History, and the water ledger all exclude soft-deleted logs (`deleted_at IS NULL`).
+- No in-place editing of logs in v1 — corrections are delete-and-relog, which keeps the record trustworthy.
 
 ### Overdue policy
 
@@ -297,6 +299,7 @@ Aimed at the things that can lie silently:
 | Personal schedules | None — schedules belong to assets | User: volunteers; no personal scheduling |
 | Accountability | Coordination + records, not surveillance | User: volunteer crew |
 | Log detail | Measurements per activity + optional note | User (notes confirmed later) |
+| Log deletion | Soft-delete with audit fields; 15-min undo stays a hard-delete | Chemical-application logs are legally-required records |
 | Photos on logs | Out of v1 | User declined |
 | Notifications | None in v1; open app → today | User |
 | Offline | None — online-first | Good coverage everywhere |
