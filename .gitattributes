@@ -1,0 +1,7 @@
+# Normalize line endings: LF in the repo regardless of contributor OS.
+# Keeps Windows (CRLF) dev and Linux (LF) CI from producing noisy diffs.
+* text=auto eol=lf
+
+# Treat reference assets as binary so Git never rewrites them.
+*.png binary
+*.pdf binary
