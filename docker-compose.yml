@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: warrior
       POSTGRES_DB: warrior
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - warrior_pgdata:/var/lib/postgresql/data
 
