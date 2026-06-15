@@ -1,0 +1,62 @@
+<h2>Does building a web app now lock us out of iOS/Android later?</h2>
+<p class="subtitle">No — because the system has layers, and the expensive layers carry over. Here's the picture.</p>
+
+<div class="section">
+  <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:8px;">
+    <div style="flex:1; min-width:220px; border:2px solid #4ade80; border-radius:10px; padding:14px;">
+      <div class="label" style="color:#4ade80;">TODAY — Phase 1</div>
+      <h3 style="margin:6px 0;">Web App (PWA)</h3>
+      <p style="margin:0;">Crew taps a link, adds to home screen. Works on every iPhone and Android immediately. No app store.</p>
+    </div>
+    <div style="flex:1; min-width:220px; border:2px dashed #94a3b8; border-radius:10px; padding:14px; opacity:.85;">
+      <div class="label" style="color:#94a3b8;">LATER (option 1) — weeks of work</div>
+      <h3 style="margin:6px 0;">Capacitor Wrapper</h3>
+      <p style="margin:0;">Your <em>existing</em> web app wrapped in a native shell and shipped to the App Store &amp; Play Store. ~95% of code reused.</p>
+    </div>
+    <div style="flex:1; min-width:220px; border:2px dashed #94a3b8; border-radius:10px; padding:14px; opacity:.85;">
+      <div class="label" style="color:#94a3b8;">LATER (option 2) — bigger lift</div>
+      <h3 style="margin:6px 0;">React Native App</h3>
+      <p style="margin:0;">A fully native client. New UI code, but your React skills transfer — and it talks to the <em>same backend</em>.</p>
+    </div>
+  </div>
+
+  <div style="text-align:center; font-size:24px; line-height:1; margin:4px 0;">&#8595; &nbsp;&#8595;&nbsp; &#8595;</div>
+  <p style="text-align:center; margin:4px 0;" class="label">ALL THREE CLIENTS TALK TO THE SAME API</p>
+
+  <div style="border:2px solid #60a5fa; border-radius:10px; padding:14px; margin-top:8px;">
+    <div class="label" style="color:#60a5fa;">BUILT ONCE — CARRIES OVER TO EVERY FUTURE</div>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+      <div style="border:1px solid #60a5fa55; border-radius:8px; padding:10px;">
+        <strong>REST API</strong> — the contract: <code>GET /api/tasks/today</code>, <code>POST /api/logs</code> … any client (web, wrapped, native) calls these
+      </div>
+      <div style="border:1px solid #60a5fa55; border-radius:8px; padding:10px;">
+        <strong>Business logic</strong> — schedules generate today's tasks, completion logs, measurement rules, auth
+      </div>
+      <div style="border:1px solid #60a5fa55; border-radius:8px; padding:10px;">
+        <strong>PostgreSQL database</strong> — assets, schedules, tasks, logs, users (+ every table linked to an <em>organization</em>, so "other clubs later" is a row, not a rewrite)
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>How much carries over to each future?</h3>
+  <div style="display:flex; gap:16px; flex-wrap:wrap;">
+    <div style="flex:1; min-width:200px; padding:12px; border:1px solid #94a3b855; border-radius:8px;">
+      <div class="label">→ Capacitor (app stores)</div>
+      <p style="margin:6px 0 0;">Backend: <strong>100%</strong><br>Web UI code: <strong>~95%</strong></p>
+    </div>
+    <div style="flex:1; min-width:200px; padding:12px; border:1px solid #94a3b855; border-radius:8px;">
+      <div class="label">→ React Native</div>
+      <p style="margin:6px 0 0;">Backend: <strong>100%</strong><br>UI code: rewritten, <strong>skills &amp; logic transfer</strong></p>
+    </div>
+    <div style="flex:1; min-width:200px; padding:12px; border:1px solid #94a3b855; border-radius:8px;">
+      <div class="label">→ Other clubs/parks</div>
+      <p style="margin:6px 0 0;">Everything: <strong>100%</strong><br>New club = new organization row + their own login</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="subtitle">The one rule that keeps every door open: <strong>business logic lives behind the API, never inside the web pages.</strong> If we follow that discipline, "go native later" is an addition, not a rewrite.</p>
+</div>

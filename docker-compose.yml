@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: warrior
+      POSTGRES_PASSWORD: warrior
+      POSTGRES_DB: warrior
+    ports:
+      - "5433:5432"
+    volumes:
+      - warrior_pgdata:/var/lib/postgresql/data
+
+volumes:
+  warrior_pgdata:

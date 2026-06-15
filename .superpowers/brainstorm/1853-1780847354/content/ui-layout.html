@@ -1,0 +1,77 @@
+<h2>Which app structure fits the crew?</h2>
+<p class="subtitle">Both are mobile-first wireframes of the same Today screen — the difference is how you move around the app. Tap one to select.</p>
+
+<div class="cards">
+  <div class="card" data-choice="a-bottom-tabs" onclick="toggleSelect(this)">
+    <div class="card-image" style="display:flex; justify-content:center; padding:16px; background:transparent;">
+      <div style="width:270px; border:2px solid #94a3b8; border-radius:24px; overflow:hidden; font-size:12px; background:#0f172a; color:#e2e8f0;">
+        <div style="padding:10px 12px; border-bottom:1px solid #334155;">
+          <strong style="font-size:14px;">Today</strong> · Sat, Jun 7
+        </div>
+        <div style="padding:10px 12px; display:flex; flex-direction:column; gap:8px; min-height:300px;">
+          <div style="border:1px solid #f87171; background:#f8717122; border-radius:8px; padding:8px;">
+            <span style="color:#f87171; font-size:10px; font-weight:bold;">OVERDUE · YESTERDAY</span><br>
+            💧 Water — Field 3
+          </div>
+          <div style="font-size:10px; color:#94a3b8; margin-top:4px;">FIELD 1</div>
+          <div style="border:1px solid #334155; border-radius:8px; padding:8px; color:#4ade80;">
+            ✅ Mow — done 6:14a · Mike
+          </div>
+          <div style="border:1px solid #334155; border-radius:8px; padding:8px;">
+            💧 Water <span style="float:right; color:#60a5fa;">I've got this</span>
+          </div>
+          <div style="font-size:10px; color:#94a3b8; margin-top:4px;">FIELD 2</div>
+          <div style="border:1px solid #334155; border-radius:8px; padding:8px;">
+            🧪 Chemical app <span style="float:right; color:#60a5fa;">I've got this</span>
+          </div>
+        </div>
+        <div style="display:flex; border-top:1px solid #334155; text-align:center; padding:8px 0; background:#1e293b;">
+          <div style="flex:1; color:#60a5fa;"><strong>☀️<br>Today</strong></div>
+          <div style="flex:1;">🗓️<br>Schedule</div>
+          <div style="flex:1;">📝<br>To-Dos</div>
+          <div style="flex:1;">📒<br>History</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Bottom tab navigation</h3>
+      <p>Four thumb-reach tabs, one job each. Feels like a phone app (and translates perfectly if we ever wrap for app stores). Most common pattern in field-work apps.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b-dashboard" onclick="toggleSelect(this)">
+    <div class="card-image" style="display:flex; justify-content:center; padding:16px; background:transparent;">
+      <div style="width:270px; border:2px solid #94a3b8; border-radius:24px; overflow:hidden; font-size:12px; background:#0f172a; color:#e2e8f0;">
+        <div style="padding:10px 12px; border-bottom:1px solid #334155; display:flex; justify-content:space-between;">
+          <strong style="font-size:14px;">Warrior Field Ops</strong>
+          <span>☰</span>
+        </div>
+        <div style="padding:10px 12px; display:flex; flex-direction:column; gap:8px; min-height:330px;">
+          <div style="border:1px solid #f87171; background:#f8717122; border-radius:8px; padding:8px;">
+            <strong style="color:#f87171;">⚠ Overdue (1)</strong><br>
+            💧 Water — Field 3
+          </div>
+          <div style="border:1px solid #334155; border-radius:8px; padding:8px;">
+            <strong>☀️ Today (5)</strong>
+            <div style="margin-top:6px; padding:6px; border:1px solid #334155; border-radius:6px; color:#4ade80;">✅ Mow — Field 1 · Mike</div>
+            <div style="margin-top:4px; padding:6px; border:1px solid #334155; border-radius:6px;">💧 Water — Field 1</div>
+            <div style="margin-top:4px; padding:6px; border:1px solid #334155; border-radius:6px;">🧪 Chem app — Field 2</div>
+          </div>
+          <div style="border:1px solid #334155; border-radius:8px; padding:8px;">
+            <strong>📝 To-Dos (3)</strong>
+            <div style="margin-top:6px; padding:6px; border:1px solid #334155; border-radius:6px;">🔧 Bleacher rail — Field 2</div>
+          </div>
+          <div style="align-self:flex-end; width:40px; height:40px; border-radius:50%; background:#60a5fa; color:#0f172a; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:bold;">+</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — One-page dashboard</h3>
+      <p>Everything on a single scrolling screen: overdue, today, to-dos. Schedules &amp; history tucked behind the ☰ menu. Zero navigation to learn — but the screen gets long on busy days.</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="subtitle">Either way, the Today content is the same: overdue pinned on top, tasks grouped by field, green = done with who/when, "I've got this" = optional claim.</p>
+</div>
